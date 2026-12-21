@@ -1,1 +1,3 @@
-Marquee, a home media client for the browser.
+# Marquee
+
+https://frenzy382.github.io
