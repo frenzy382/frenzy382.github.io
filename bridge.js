@@ -227,6 +227,17 @@
       subtitles: () => wantSubtitles,
       setSubtitles: on => { wantSubtitles = on; applySubtitles(); },
       raise: on => { raised = on; placeCues(); },
+      // For the Info panel.
+      width: () => video.videoWidth,
+      height: () => video.videoHeight,
+      ahead: () => {
+        const b = video.buffered, t = video.currentTime;
+        for (let i = 0; i < b.length; i++) if (b.start(i) <= t + 0.5 && b.end(i) >= t) return b.end(i) - t;
+        return 0;
+      },
+      dropped: () => video.getVideoPlaybackQuality?.().droppedVideoFrames ?? 0,
+      codecs: () => { const l = hls?.levels?.[hls.currentLevel]; return l ? `${l.videoCodec ?? ''},${l.audioCodec ?? ''}` : ','; },
+      estimate: () => hls?.bandwidthEstimate ?? 0,
     },
   };
 })();
