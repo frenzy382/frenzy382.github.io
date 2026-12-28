@@ -128,6 +128,14 @@
     live = isLive; failures = 0; wantSubtitles = subtitles;
     Object.assign(state, { error: '', ended: false, loading: true });
     video.hidden = false;
+    // A plain video file (a trailer) the browser plays itself; it carries what it needs in its address.
+    if (!/\.m3u8(\?|$)/.test(new URL(url).pathname + '?')) {
+      video.src = url;
+      video.onerror = () => { state.error = 'the video could not be loaded'; state.loading = false; };
+      play();
+      return;
+    }
+    video.onerror = null;
     if (!Hls?.isSupported()) { state.error = 'this browser has no support for streaming video'; return; }
     const send = JSON.parse(headers);
     // The server converts as it goes, so the first piece after a jump can take a while.
