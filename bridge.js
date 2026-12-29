@@ -191,6 +191,7 @@
 
   const can = type => (globalThis.MediaSource ?? globalThis.ManagedMediaSource)?.isTypeSupported(type) ?? false;
   const date = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const fullDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
   const agent = navigator.userAgent;
   const browser = /Edg\//.test(agent) ? 'Edge' : /Firefox\//.test(agent) ? 'Firefox' : /Chrome\//.test(agent) ? 'Chrome' : /Safari\//.test(agent) ? 'Safari' : 'Browser';
@@ -205,6 +206,7 @@
     videoCodecs: () => ['h264', ...(can('video/mp4; codecs="hvc1.2.4.L153.B0"') ? ['hevc'] : [])].join(),
     clock: seconds => time.format(seconds * 1000),
     day: seconds => date.format(seconds * 1000).replace(',', ''),
+    date: seconds => fullDate.format(seconds * 1000),
     startPage: () => decodeURIComponent(location.hash.slice(1)),
     started: () => { document.getElementById('start')?.remove(); takeKeyboard(); },
     failed: message => { const p = document.createElement('p'); p.textContent = message; document.querySelector('#start > div')?.append(p); },
