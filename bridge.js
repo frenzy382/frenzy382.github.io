@@ -98,6 +98,30 @@
   history.pushState({ marquee: 1 }, '');
   addEventListener('popstate', () => { history.pushState({ marquee: 1 }, ''); pressEscape(); });
 
+  // ---- A trailer in a card: its own video element, under the app, where the card leaves a window for it ------
+  const preview = document.getElementById('preview');
+  const shown = { started: false, ended: false };
+  preview.addEventListener('playing', () => { shown.started = true; });
+  preview.addEventListener('ended', () => { shown.ended = true; });
+  preview.addEventListener('error', () => { shown.ended = true; });
+  function previewOpen(url, sound) {
+    shown.started = false; shown.ended = false;
+    preview.muted = !sound;
+    preview.src = url;
+    preview.hidden = false;
+    // Sound needs a key press or click on the page first; without one it plays silently rather than not at all.
+    preview.play().catch(e => {
+      if (e.name !== 'NotAllowedError' || preview.muted) { shown.ended = true; return; }
+      preview.muted = true;
+      preview.play().catch(() => { shown.ended = true; });
+    });
+  }
+  function previewClose() {
+    preview.pause(); preview.removeAttribute('src'); preview.load(); preview.hidden = true;
+  }
+  // A tab in the background keeps no trailer going.
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !preview.hidden) { previewClose(); shown.ended = true; } });
+
   // ---- The video --------------------------------------------------------------------------------------------
   const video = document.getElementById('video');
   let Hls;
@@ -217,6 +241,14 @@
     isFull,
     setFull: on => { setFull(on); },
     useHls: type => { Hls = type; },
+    preview: {
+      open: previewOpen,
+      close: previewClose,
+      // In CSS pixels.
+      place: (x, y, w, h, radius) => { const s = preview.style; s.left = x + 'px'; s.top = y + 'px'; s.width = w + 'px'; s.height = h + 'px'; s.borderRadius = radius + 'px'; },
+      started: () => shown.started,
+      ended: () => shown.ended,
+    },
     video: {
       open, close, play,
       pause: () => video.pause(),
