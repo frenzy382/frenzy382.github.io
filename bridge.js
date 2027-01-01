@@ -171,7 +171,9 @@
     const player = hls = new Hls({
       startPosition: isLive ? -1 : startSeconds,
       maxBufferLength: 40, maxMaxBufferLength: 90, backBufferLength: 60,
-      liveSyncDurationCount: 3,
+      // Live: play this many seconds behind the newest moment (LIVE_RESERVE_MS), where "Go live" lands too, and
+      // never speed up to close the gap, so channels that arrive in bursts don't stop when one is late.
+      liveSyncDuration: 12, maxLiveSyncPlaybackRate: 1,
       manifestLoadPolicy: patient, playlistLoadPolicy: patient, fragLoadPolicy: patient,
       xhrSetup: xhr => { for (const [name, value] of Object.entries(send)) xhr.setRequestHeader(name, value); },
     });
